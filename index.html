@@ -70,30 +70,25 @@ button.x{padding:4px 9px;color:var(--mute)}
 .seg button.on{background:var(--acc);color:#fff;font-weight:700}
 @media (prefers-color-scheme:dark){.seg button.on{color:#0b1412}}
 @media (max-width:560px){.seg{flex-direction:column}.seg button+button{border-left:0;border-top:1px solid var(--line)}}
-.toolbar{position:sticky;top:0;z-index:20;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--bg);padding:10px 0;margin:0 0 8px;border-bottom:2px solid var(--acc)}
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;background:var(--bg);padding:8px 0;margin:0 0 10px;border-bottom:2px solid var(--acc)}
+.top h1{margin:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto}
 button.big{font-size:16px;font-weight:700;padding:10px 20px}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
+@media (max-width:480px){.top h1{font-size:19px}button.big{font-size:14px;padding:8px 10px}.toolbar{gap:6px}}
 @page{size:A4;margin:15mm}
 @media print{
  body{background:#fff}main{padding:0;max-width:none}
- section.ctl,h1,.sub,.note,.paperhead,.lbl{font-size:13px;color:var(--mute);margin:4px 0 6px}
-.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:12px}
-.seg button{flex:1;border:0;border-radius:0;background:var(--field);padding:10px 8px;line-height:1.4}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button.on{background:var(--acc);color:#fff;font-weight:700}
-@media (prefers-color-scheme:dark){.seg button.on{color:#0b1412}}
-@media (max-width:560px){.seg{flex-direction:column}.seg button+button{border-left:0;border-top:1px solid var(--line)}}
-.toolbar{display:none!important}
+ .top,section.ctl,.sub,.note,.paperhead{display:none!important}
  section.pv{border:0;padding:0}.paperwrap{overflow:visible;background:#fff}
  .paper{border:0;width:auto;margin:0;min-height:0;page-break-after:always}
+ .paperwrap:last-of-type .paper{page-break-after:auto}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head>
 <body>
 <main>
-<h1>核銷懶人神器</h1>
-<div class="toolbar" id="dl"><button class="pri big" id="xls">⬇ 下載 Excel</button><button class="big" id="prt">🖨 列印</button><span class="note" id="dlmsg" hidden></span></div>
+<header class="top"><h1>核銷懶人神器</h1><div class="toolbar" id="dl"><button class="pri big" id="xls">⬇ 下載 Excel</button><button class="big" id="prt">🖨 列印</button><span class="note" id="dlmsg" hidden></span></div></header>
 <p class="sub">填一次核准金額，每期只要輸入付款金額，兩張表會自動算好。資料會記在這個瀏覽器裡。</p>
 
 <section class="ctl">
