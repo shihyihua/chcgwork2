@@ -25,7 +25,10 @@ input.n{text-align:right;font-variant-numeric:tabular-nums}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .row>*{flex:1 1 160px}
-#year{height:auto;max-width:140px;padding:2px}#year option{padding:4px 8px}
+.fld{margin-bottom:10px}.dd{position:relative;max-width:160px}.dd>button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:7px 9px;background:var(--field)}
+.ddlist{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:2px;max-height:168px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.ddlist div{padding:8px 10px;cursor:pointer}.ddlist div:hover{background:var(--accbg)}.ddlist div.on{background:var(--acc);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.ddlist div.on{color:#0b1412}}
 .scroll{overflow-x:auto}
 table.in{border-collapse:collapse;min-width:820px;width:100%}
 .in th{font-size:12px;font-weight:500;color:var(--mute);text-align:center;padding:4px;white-space:nowrap}
@@ -97,7 +100,7 @@ button.big{font-size:16px;font-weight:700;padding:10px 20px}
 <h2>標題文字</h2>
 <div class="row">
 <label>單位名稱（接在「彰化縣政府補助」後面）<input type="text" id="unit" placeholder="例如 ○○市○○社區發展協會"></label>
-<label>年度<select id="year" size="3" aria-label="年度"><option>115</option><option>116</option><option>117</option><option>118</option><option>119</option><option>120</option><option>121</option><option>122</option><option>123</option><option>124</option><option>125</option><option>126</option><option>127</option><option>128</option><option>129</option><option>130</option></select></label>
+<div class="fld"><div class="lbl" style="margin-top:0">年度</div><div class="dd" id="dd"><button type="button" id="ddBtn" aria-haspopup="listbox" aria-expanded="false"><span id="ddTxt"></span><span aria-hidden="true">▾</span></button><div class="ddlist" id="ddList" role="listbox" hidden></div></div></div>
 </div>
 <div class="lbl">計畫名稱</div>
 <div class="seg" id="segX"><button type="button" data-v="0">辦理布建社區照顧關懷據點計畫</button><button type="button" data-v="1">辦理布建社區照顧關懷據點及巷弄長照站計畫</button></div>
@@ -193,7 +196,15 @@ $("grid").addEventListener("click",function(e){var d=e.target.dataset.del;if(d==
  S.periods.splice(+d,1);ensureChk();if(S.cur>=S.periods.length)S.cur=S.periods.length-1;buildGrid();render()});
 
 $("cur").onchange=function(){S.cur=+$("cur").value;render()};
-["unit","year"].forEach(function(k){$(k).value=S[k];$(k).oninput=function(){S[k]=this.value;render()}});
+$("unit").value=S.unit;$("unit").oninput=function(){S.unit=this.value;render()};
+(function(){var L=$("ddList"),B=$("ddBtn"),h="";for(var y=115;y<=130;y++)h+='<div role="option" data-y="'+y+'">'+y+'</div>';L.innerHTML=h;
+ function mark(){$("ddTxt").textContent=S.year;Array.prototype.forEach.call(L.children,function(d){d.classList.toggle("on",d.dataset.y===String(S.year))})}
+ function open(o){L.hidden=!o;B.setAttribute("aria-expanded",o);if(o){var on=L.querySelector(".on");if(on)L.scrollTop=on.offsetTop-L.clientHeight/2+on.offsetHeight/2}}
+ B.onclick=function(){open(L.hidden)};
+ L.onclick=function(e){var y=e.target.dataset.y;if(!y)return;S.year=y;mark();open(false);render()};
+ document.addEventListener("click",function(e){if(!$("dd").contains(e.target))open(false)});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")open(false)});
+ mark()})();
 function syncSeg(){[["segX","xiang"],["segC","chong"]].forEach(function(p){Array.prototype.forEach.call($(p[0]).children,function(b){b.classList.toggle("on",(+b.dataset.v===1)===!!S[p[1]])})});
  var an=S.mode===12;$("annualNote").hidden=!an;$("segC").style.opacity=an?".45":"";$("p1").parentNode.hidden=an}
 [["segX","xiang"],["segC","chong"]].forEach(function(p){$(p[0]).onclick=function(e){var v=e.target.dataset.v;if(v===undefined)return;S[p[1]]=v==="1";render()}});
@@ -208,7 +219,7 @@ function render(){
  var D=calc(),k=D.k,P=D.P,A=D.A,prev=D.prev,cum=D.cum,cv=D.cv,i,c;
  // Table 1
  var rows=[["應付總額",cur5(A),A[5]],["截至上次已付金額",cur5(prev),prev[5]],["本次付款金額",cur5(cv),cv[5]],["截至本次已付金額",cur5(cum),cum[5]],["未付金額",cur5(A)-cur5(cum),A[5]-cum[5]]];
- var h="<h3>"+T1+"<br>"+T2+"<br>"+T3+"<br>"+(S.chong?"沖銷":"")+"分批(次)核銷表</h3><div class='unit'>單位：新臺幣元</div><table><tr><th rowspan='2' style='width:23%'>項目</th><th colspan='3'>"+esc(D.label)+"</th><th rowspan='1' style='width:16%'>備註</th></tr><tr><th>經常門</th><th>資本門</th><th>合計</th><td rowspan='6'></td></tr>";
+ var h="<h3>"+T1+"<br>"+T2+"<br>"+T3+"<br>"+(S.chong?"沖銷":"")+"分批(次)核銷表</h3><div class='unit'>單位：新臺幣元</div><table><tr><th rowspan='2' style='width:23%'>項目</th><th colspan='3' style='font-size:20px;font-weight:700'>"+esc(D.label)+"</th><th rowspan='1' style='width:16%'>備註</th></tr><tr><th>經常門</th><th>資本門</th><th>合計</th><td rowspan='6'></td></tr>";
  rows.forEach(function(r){h+="<tr><td style='text-align:left;padding-left:8px'>"+r[0]+"</td><td class='b'>"+fmt(r[1])+"</td><td>"+fmt(r[2])+"</td><td>"+fmt(r[1]+r[2])+"</td></tr>"});
  h+="</table><div class='sig'><span>承辦<br>單位</span><span>主(會)計<br>單位</span></div>";
  $("p1").innerHTML=h;
@@ -240,7 +251,7 @@ async function toXlsx(){
  ws.columns=[{width:24},{width:16},{width:16},{width:16},{width:20}];
  title(ws,[T[0],T[1],T[2],(S.chong?'沖銷':'')+'分批(次)核銷表'],5);
  put(ws,5,1,'單位：新臺幣元',{al:{horizontal:'right'}});ws.mergeCells(5,1,5,5);
- put(ws,6,1,'項目',{bd:1});put(ws,6,2,d.label,{bd:1});put(ws,6,5,'備註',{bd:1});
+ put(ws,6,1,'項目',{bd:1});put(ws,6,2,d.label,{bd:1,font:FB});put(ws,6,5,'備註',{bd:1});
  put(ws,7,2,'經常門',{bd:1});put(ws,7,3,'資本門',{bd:1});put(ws,7,4,'合計',{bd:1});
  var R=[['應付總額',cur5(A),A[5]],['截至上次已付金額',cur5(d.prev),d.prev[5]],['本次付款金額',cur5(d.cv),d.cv[5]],['截至本次已付金額',cur5(d.cum),d.cum[5]],['未付金額',cur5(A)-cur5(d.cum),A[5]-d.cum[5]]];
  R.forEach(function(x,k){var rw=8+k;put(ws,rw,1,x[0],{bd:1});put(ws,rw,2,x[1],{bd:1});put(ws,rw,3,x[2],{bd:1});put(ws,rw,4,x[1]+x[2],{bd:1})});
