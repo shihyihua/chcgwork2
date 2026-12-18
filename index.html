@@ -72,15 +72,52 @@ button.x{padding:4px 9px;color:var(--mute)}
 @media (max-width:560px){.seg{flex-direction:column}.seg button+button{border-left:0;border-top:1px solid var(--line)}}
 .top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;background:var(--bg);padding:8px 0;margin:0 0 10px;border-bottom:2px solid var(--acc)}
 .top h1{margin:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto}
-button.big{font-size:16px;font-weight:700;padding:10px 20px}
+button.big{font-size:14px;font-weight:700;padding:6px 12px}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
-@media (max-width:480px){.top h1{font-size:19px}button.big{font-size:14px;padding:8px 10px}.toolbar{gap:6px}}
+@media (max-width:480px){.top h1{font-size:19px}button.big{font-size:13px;padding:6px 9px}.toolbar{gap:6px}}
+.warn{background:#fff4d6;color:#5b4300;border:1px solid #e0b84a;border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.6;margin:0 0 12px}
+.ntab{width:100%;border-collapse:collapse;margin:0 0 12px;table-layout:fixed}
+.ntab th,.ntab td{border:1px solid var(--line);padding:6px;text-align:center;font-weight:400;font-size:14px}
+.ntab thead th{background:var(--field);color:var(--ink);font-weight:700}
+.ntab tbody th{width:27%;background:var(--field);font-weight:700}
+.ntab small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.ntab input{width:100%;box-sizing:border-box;font-size:13px;padding:7px 4px}
+.paper.vch{font-size:15px;line-height:1.6}
+.vch .vh{display:grid;grid-template-columns:70% 30%;grid-template-rows:58px 66px 58px;margin-bottom:8px}
+.vch .vh>div{align-self:center}
+.vch .vh .c{grid-column:1/3;text-align:center}
+.vch .vh .r{grid-column:2;white-space:nowrap}
+.vch .vgov{display:inline-block;font-size:24px;letter-spacing:.6em;padding:0 0 2px .6em;border-bottom:2px solid #000;line-height:1.3}
+.vch .vtt{font-size:24px;letter-spacing:.25em;text-indent:.25em}
+.vch .vno{display:flex;justify-content:space-between}
+.vch table{border-collapse:collapse;width:100%;table-layout:fixed}
+.paper.vch td{border:1px solid #000;padding:3px 8px;text-align:left;vertical-align:middle;font-weight:400;font-size:15px;font-variant-numeric:normal}
+.paper.vch td.c{text-align:center;padding:3px 2px}
+.paper.vch td.dg{text-align:center;padding:0}
+.vch .sp{letter-spacing:.2em;text-indent:.2em;white-space:nowrap}
+.vch .vb2{margin-top:-1px}
+@media (max-width:480px){.top h1{font-size:19px}button.big{font-size:13px;padding:6px 9px}.toolbar{gap:6px}}
+.warn{background:#fff4d6;color:#5b4300;border:1px solid #e0b84a;border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.6;margin:0 0 12px}
+.vch{font-size:15px;line-height:1.5}
+.vch .vtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.vch .vgov{display:inline-block;font-size:24px;letter-spacing:.6em;border-bottom:2px solid #000;padding:0 0 2px 8px;margin-bottom:20px}
+.vch .vttl{font-size:22px;letter-spacing:.35em;margin-left:34px}
+.vch .vyear{margin:8px 0 0 70px}
+.vch .vr{min-width:235px}
+.vch .vno{display:flex;justify-content:space-between;gap:16px;margin:6px 0 22px;min-height:24px}
+.vch table{border-collapse:collapse;width:100%;table-layout:fixed}
+.vch td{border:1px solid #000;padding:4px 6px;text-align:left;vertical-align:top;font-weight:400}
+.vch td.c{text-align:center;vertical-align:middle}
+.vch td.dg{text-align:center;vertical-align:middle;padding:2px 0;font-size:17px}
+.vch .vb td{text-align:center}
+.vch .vb2{margin-top:-1px}
 @page{size:A4;margin:15mm}
 @media print{
  body{background:#fff}main{padding:0;max-width:none}
  .top,section.ctl,.sub,.note,.paperhead{display:none!important}
  section.pv{border:0;padding:0}.paperwrap{overflow:visible;background:#fff}
  .paper{border:0;width:auto;margin:0;min-height:0;page-break-after:always}
+ .paper,.paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .paperwrap:last-of-type .paper{page-break-after:auto}
 }
 </style>
@@ -88,15 +125,20 @@ button.big{font-size:16px;font-weight:700;padding:10px 20px}
 </head>
 <body>
 <main>
-<header class="top"><h1>核銷懶人神器</h1><div class="toolbar" id="dl"><button class="pri big" id="xls">⬇ 下載 Excel</button><button class="big" id="prt">🖨 列印</button><span class="note" id="dlmsg" hidden></span></div></header>
-<p class="sub">填一次核准金額，每期只要輸入付款金額，兩張表會自動算好。資料會記在這個瀏覽器裡。</p>
+<header class="top"><h1>核銷懶人神器</h1><div class="toolbar" id="dl"><button class="big" id="clr">🗑 一鍵清除</button><button class="pri big" id="xls">⬇ 下載 Excel</button><button class="big" id="prt">🖨 列印</button><span class="note" id="dlmsg" hidden></span></div></header>
+<p class="sub">填一次核准金額，每期只要輸入付款金額，就會自動算好（含資本門時最多 4 張）。資料不會被儲存，重新開啟頁面會是空白。</p>
 
 <section class="ctl">
-<h2>標題文字</h2>
+<h2>基本資料</h2>
 <div class="row">
-<label>單位名稱（接在「彰化縣政府補助」後面）<input type="text" id="unit" placeholder="例如 ○○市○○社區發展協會"></label>
+<label>單位全銜<input type="text" id="unit" placeholder="例如 ○○鄉鎮市○○社區發展協會"></label>
 <div class="fld"><div class="lbl" style="margin-top:0">年度</div><div class="dd" id="dd"><button type="button" id="ddBtn" aria-haspopup="listbox" aria-expanded="false"><span id="ddTxt"></span><span aria-hidden="true">▾</span></button><div class="ddlist" id="ddList" role="listbox" hidden></div></div></div>
 </div>
+<table class="ntab"><thead><tr><th></th><th>經常門</th><th>資本門<small>有核銷才填</small></th></tr></thead><tbody>
+<tr><th>計畫編號</th><td><input type="text" id="pno" placeholder="例如 115O05" aria-label="經常門計畫編號"></td><td><input type="text" id="pno2" placeholder="例如 115O06" aria-label="資本門計畫編號"></td></tr>
+<tr><th>預算簽付號碼</th><td><input type="text" id="bno" placeholder="例如 002-115-0007772" aria-label="經常門預算簽付號碼"></td><td><input type="text" id="bno2" placeholder="例如 002-115-0000000" aria-label="資本門預算簽付號碼"></td></tr>
+</tbody></table>
+<p class="warn" id="capNote" hidden></p>
 <div class="lbl">計畫名稱</div>
 <div class="seg" id="segX"><button type="button" data-v="0">辦理布建社區照顧關懷據點計畫</button><button type="button" data-v="1">辦理布建社區照顧關懷據點及巷弄長照站計畫</button></div>
 <div class="lbl">核銷表名稱</div>
@@ -115,30 +157,35 @@ button.big{font-size:16px;font-weight:700;padding:10px 20px}
 
 <select id="cur" hidden></select>
 
-<div style="flex:0 0 auto"><button id="reset">全部刪除</button></div>
+
 </div>
 <p class="note">勾選「本次核銷」的期別，會顯示在分批(次)核銷表；累計請款表會完整列出從第一期到本次為止的所有期別。<br>「業務費合計」是方便欄位：輸入後自動拆成衛福部與縣配合；也可以直接改後面兩格。經常門＝業務費（衛福部＋縣配合）＋專職人員服務費＋勞健退＋物品費用。</p>
 </section>
 
 <section class="pv">
 <h2 class="paperhead">預覽</h2>
+<div class="paperwrap"><div id="pv0" class="paper vch"></div></div>
+<div class="paperwrap"><div id="pv0b" class="paper vch"></div></div>
 <div class="paperwrap"><div id="p1" class="paper"></div></div>
 <div class="paperwrap"><div id="p2" class="paper"></div></div>
-<p class="note">Excel 含兩張工作表；列印時兩張表各占一頁，也可在列印視窗選「另存為 PDF」。</p>
+<p class="note">Excel 每張表一個工作表；列印時每張表各占一頁，也可在列印視窗選「另存為 PDF」。</p>
 </section>
 </main>
 <script>
 var KEY="hesiao-v1";
 var RATIO=82;
 function labels(step){var a=[];for(var s=1;s<=12;s+=step){a.push(step===1?s+'月份':s+'-'+(s+step-1)+'月份')}return a}
-var DEF={mode:1,unit:"",year:"115",xiang:true,chong:false,
+var DEF={mode:1,unit:"",year:"115",xiang:true,chong:false,pno:"",pno2:"",bno:"",bno2:"",
 approved:[0,0,0,0,0,0],periods:labels(1).map(function(l){return{label:l,v:[0,0,0,0,0,0]}}),cur:0};
-var S;
-try{var raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):null}catch(e){S=null}
+var S,pend=null;
+try{localStorage.removeItem(KEY)}catch(e){}
+S=null;
 if(!S||!S.periods||!S.approved)S=JSON.parse(JSON.stringify(DEF));
 if(S.unit===undefined){S.unit=DEF.unit;S.year=DEF.year;S.xiang=true}
 if(S.mlabel===undefined){S.blank=0}
 S.mlabel='';
+if(S.pno===undefined){S.pno='';S.bno=''}
+if(S.pno2===undefined){S.pno2='';S.bno2=''}
 if(!S.v2){S.xiang=true;S.chong=false;S.v2=1}
 if(S.unit==='彰化市崙平社區發展協會')S.unit='';
 if(!S.periods.some(function(p){return p.chk})){S.periods[Math.min(S.cur||0,S.periods.length-1)].chk=true}
@@ -146,7 +193,7 @@ var _f=-1;S.periods.forEach(function(p,j){if(p.chk)_f=j});S.periods.forEach(func
 S.periods.forEach(function(p){if(/^\d+(-\d+)?月$/.test(p.label))p.label+='份'});
 if(S.approved.join()==='147600,32400,0,0,2500,0'){S.approved=[0,0,0,0,0,0];S.periods.forEach(function(p){if(p.v.join()==='73800,16200,0,0,2500,0')p.v=[0,0,0,0,0,0]})}
 if(S.periods.length===1&&S.periods[0].label==='1-6月'&&S.periods[0].v.join()==='0,0,0,0,0,0'&&S.approved.join()==='0,0,0,0,0,0'){S.periods=labels(1).map(function(l){return{label:l,v:[0,0,0,0,0,0]}});S.cur=0}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){}
 var $=function(i){return document.getElementById(i)};
 var fmt=function(n){return Number(n||0).toLocaleString("en-US")};
 var fi=function(n){return n?fmt(n):""};
@@ -192,6 +239,7 @@ $("grid").addEventListener("click",function(e){var d=e.target.dataset.del;if(d==
 
 $("cur").onchange=function(){S.cur=+$("cur").value;render()};
 $("unit").value=S.unit;$("unit").oninput=function(){S.unit=this.value;render()};
+["pno","pno2","bno","bno2"].forEach(function(k){$(k).value=S[k];$(k).oninput=function(){S[k]=this.value;render()}});
 (function(){var L=$("ddList"),B=$("ddBtn"),h="";for(var y=115;y<=130;y++)h+='<div role="option" data-y="'+y+'">'+y+'</div>';L.innerHTML=h;
  function mark(){$("ddTxt").textContent=S.year;Array.prototype.forEach.call(L.children,function(d){d.classList.toggle("on",d.dataset.y===String(S.year))})}
  function open(o){L.hidden=!o;B.setAttribute("aria-expanded",o);if(o){var on=L.querySelector(".on");if(on)L.scrollTop=on.offsetTop-L.clientHeight/2+on.offsetHeight/2}}
@@ -199,23 +247,55 @@ $("unit").value=S.unit;$("unit").oninput=function(){S.unit=this.value;render()};
  L.onclick=function(e){var y=e.target.dataset.y;if(!y)return;S.year=y;mark();open(false);render()};
  document.addEventListener("click",function(e){if(!$("dd").contains(e.target))open(false)});
  document.addEventListener("keydown",function(e){if(e.key==="Escape")open(false)});
- mark()})();
+ window.markYear=mark;mark()})();
 function syncSeg(){[["segX","xiang"],["segC","chong"]].forEach(function(p){Array.prototype.forEach.call($(p[0]).children,function(b){b.classList.toggle("on",(+b.dataset.v===1)===!!S[p[1]])})});
- var an=S.mode===12;$("annualNote").hidden=!an;$("segC").style.opacity=an?".45":"";$("p1").parentNode.hidden=an}
+ var an=isAnnual();$("annualNote").hidden=!an;$("segC").style.opacity=an?".45":"";$("p1").parentNode.hidden=an}
 [["segX","xiang"],["segC","chong"]].forEach(function(p){$(p[0]).onclick=function(e){var v=e.target.dataset.v;if(v===undefined)return;S[p[1]]=v==="1";render()}});
-var armed=false;
-$("reset").onclick=function(){
- if(!armed){armed=true;this.textContent="再按一次確定全部刪除";setTimeout(function(){armed=false;$("reset").textContent="全部刪除"},3000);return}
- armed=false;this.textContent="全部刪除";S.approved=[0,0,0,0,0,0];S.periods.forEach(function(p){p.v=[0,0,0,0,0,0]});S.unit='';$("unit").value='';buildGrid();render()};
-
+$("clr").onclick=function(){
+ S=JSON.parse(JSON.stringify(DEF));S.v2=1;S.mlabel='';S.periods[0].chk=true;pend=null;
+ $("unit").value='';['pno','pno2','bno','bno2'].forEach(function(k){$(k).value=''});$("cust").value='';$("pmsg").hidden=true;$("dlmsg").hidden=true;
+ window.markYear();buildGrid();markMode();render()};
+function parts(t){return String(t||'').split(/[,，、;；\s\/]+/).filter(Boolean)}
+function sumText(v){return '補助'+S.unit+'辦理「布建社區照顧關懷據點'+(S.xiang?'及巷弄長照站':'')+'計畫」'+v.per+v.kind+'經費（計畫編號：'+v.pno+'）'}
+function vouchers(){
+ var D=calc(),cap=D.cv[5],p1=S.pno.trim(),p2=S.pno2.trim(),b1=S.bno.trim(),b2=S.bno2.trim(),need=cap>0||!!p2,per=D.label.replace(/月份$/,'月'),msg=[];
+ var main={kind:'經常門',amt:cur5(D.cv),pno:p1,bno:b1,per:per};
+ var cv=need?{kind:'資本門',amt:cap,pno:p2,bno:b2,per:per}:null;
+ if(cap>0){var miss=[];if(!p2)miss.push('計畫編號');if(!b2)miss.push('預算簽付號碼');
+  if(miss.length)msg.push('本次有資本門 $'+fmt(cap)+'，會多一張「資本門」支出憑證黏存單，請填資本門的'+miss.join('、')+'。');
+  else msg.push('本次核銷含資本門，已多一張「資本門」支出憑證黏存單。')}
+ if(cap===0&&p2)msg.push('你填了資本門計畫編號，判定這次要核銷資本門，但本次資本門金額是 0，請確認；若不需要，把資本門編號清空即可。');
+ return{main:main,cap:cv,msg:msg}}
+function voucherHtml(v){
+ var str=('0000000000'+Math.round(v.amt)).slice(-10),f=str.search(/[1-9]/);if(f<0)f=9;
+ var U=['十','億','千','百','十','萬','千','百','十','元'],a='',b='',i;
+ for(i=0;i<10;i++){a+='<td class="c" style="height:30px">'+U[i]+'</td>';b+='<td class="dg">'+(i<f?(i===f-1?'$':''):str.charAt(i))+'</td>'}
+ return "<div class='vh'>"
+ +"<div class='c' style='grid-row:1'><span class='vgov'>彰化縣政府</span></div><div class='r' style='grid-row:1'>預算簽付號碼：</div>"
+ +"<div class='c vtt' style='grid-row:2'>支出憑證黏存單</div><div class='r vno' style='grid-row:2'><span>"+esc(v.bno)+"</span><span>$"+fmt(v.amt)+"</span></div>"
+ +"<div class='c' style='grid-row:3;font-size:13px'>所屬年度："+esc(S.year)+" 年度</div><div class='r' style='grid-row:3'>支出收回號碼：<br>預付費用沖銷號：</div></div>"
+ +"<table><colgroup><col style='width:14.5%'>"+'<col style="width:3.54%">'.repeat(10)+"<col style='width:10.5%'><col style='width:39.6%'></colgroup>"
+ +"<tr><td colspan='11' style='height:62px'>傳票(付款憑單)編號：<br>黏貼單據　　1　　張</td>"
+ +"<td colspan='2'><div style='display:grid;grid-template-columns:30% 1fr auto;align-items:start'><span style='align-self:center'>款項代墊人：</span><span>姓名：<br>台銀帳號：</span><span>(蓋職章)</span></div></td></tr>"
+ +"<tr><td class='c' rowspan='4'><div style='display:flex;justify-content:space-between;padding:0 14px'><span>第</span><span>號</span></div></td><td colspan='12' style='height:50px'>工作(或業務)計畫：社政業務-社政業務-老人福利服務</td></tr>"
+ +"<tr><td class='c' colspan='10' style='height:28px'>金額</td><td class='c'><span class='sp'>用途別</span></td><td>獎補助費</td></tr>"
+ +"<tr>"+a+"<td class='c' rowspan='2'>用途摘要</td><td rowspan='2' style='height:118px'>"+esc(sumText(v))+"</td></tr>"
+ +"<tr>"+b+"</tr></table>"
+ +"<table class='vb2'><colgroup><col style='width:21.4%'><col style='width:28.4%'><col style='width:24.4%'><col style='width:25.8%'></colgroup>"
+ +"<tr><td class='c' rowspan='2' style='height:62px'>經辦單位</td><td class='c' style='height:32px'>驗收或證明</td><td class='c' rowspan='2'>主(會)計單位</td><td class='c' rowspan='2'>機關長官<br>或授權代簽人</td></tr>"
+ +"<tr><td class='c' style='height:30px'>財物登記</td></tr>"
+ +"<tr><td rowspan='2'></td><td style='height:78px'></td><td rowspan='2'></td><td rowspan='2'></td></tr><tr><td style='height:80px'></td></tr></table>"}
+function renderVouchers(){var V=vouchers();$('pv0').innerHTML=voucherHtml(V.main);
+ $('pv0b').innerHTML=V.cap?voucherHtml(V.cap):'';$('pv0b').parentNode.hidden=!V.cap;
+ $('capNote').innerHTML=V.msg.map(esc).join('<br>');$('capNote').hidden=!V.msg.length}
 function render(){
- save();syncSeg();
+ save();syncSeg();renderVouchers();
  var T1="彰化縣政府補助"+esc(S.unit),T2="衛生福利部長照服務發展基金"+esc(S.year)+"年度一般性獎助經費",T3="辦理布建社區照顧關懷據點"+(S.xiang?"及巷弄長照站":"")+"計畫";
  var D=calc(),k=D.k,P=D.P,A=D.A,prev=D.prev,cum=D.cum,cv=D.cv,i,c;
  // Table 1
  var rows=[["應付總額",cur5(A),A[5]],["截至上次已付金額",cur5(prev),prev[5]],["本次付款金額",cur5(cv),cv[5]],["截至本次已付金額",cur5(cum),cum[5]],["未付金額",cur5(A)-cur5(cum),A[5]-cum[5]]];
  var h="<h3>"+T1+"<br>"+T2+"<br>"+T3+"<br>"+(S.chong?"沖銷":"")+"分批(次)核銷表</h3><div class='unit'>單位：新臺幣元</div><table><tr><th rowspan='2' style='width:23%'>項目</th><th colspan='3' style='font-size:20px;font-weight:700'>"+esc(D.label)+"</th><th rowspan='1' style='width:16%'>備註</th></tr><tr><th>經常門</th><th>資本門</th><th>合計</th><td rowspan='6'></td></tr>";
- rows.forEach(function(r){h+="<tr><td style='text-align:left;padding-left:8px'>"+r[0]+"</td><td class='b'>"+fmt(r[1])+"</td><td>"+fmt(r[2])+"</td><td>"+fmt(r[1]+r[2])+"</td></tr>"});
+ rows.forEach(function(r,n){var g=n===2?" style='background:#d9d9d9'":"";h+="<tr"+g+"><td style='text-align:left;padding-left:8px'>"+r[0]+"</td><td>"+fmt(r[1])+"</td><td>"+fmt(r[2])+"</td><td>"+fmt(r[1]+r[2])+"</td></tr>"});
  h+="</table><div class='sig'><span>承辦<br>單位</span><span>主(會)計<br>單位</span></div>";
  $("p1").innerHTML=h;
  // Table 2
@@ -234,6 +314,7 @@ function render(){
 }
 function mlab(P,sel){if(sel.length===1)return P[sel[0]].label;var a=[],ok=true;sel.forEach(function(i){var m=/^(\d+)(?:-(\d+))?月份?$/.exec(P[i].label.trim());if(!m)ok=false;else a.push([+m[1],+(m[2]||m[1])])});if(ok){a.sort(function(x,y){return x[0]-y[0]});for(var j=1;j<a.length;j++)if(a[j][0]>a[j-1][1]+1)ok=false}if(ok){var s=a[0][0],e=Math.max.apply(null,a.map(function(x){return x[1]}));return s===e?s+'月份':s+'-'+e+'月份'}return sel.map(function(i){return P[i].label}).join('、')}
 function calc(){var P=S.periods,A=S.approved,sel=[],last=-1,i,c;P.forEach(function(p,j){if(p.chk){sel.push(j);last=j}});if(!sel.length){sel=[0];last=0}var prev=[0,0,0,0,0,0],cv=[0,0,0,0,0,0],cum=[0,0,0,0,0,0];for(i=0;i<=last;i++){var on=sel.indexOf(i)>=0;for(c=0;c<6;c++){cum[c]+=P[i].v[c];if(on)cv[c]+=P[i].v[c];else prev[c]+=P[i].v[c]}}return{k:last,P:P,A:A,prev:prev,cum:cum,cv:cv,label:mlab(P,sel)}}
+function isAnnual(){return S.mode===12||calc().label==='1-12月份'}
 function ensureChk(){if(!S.periods.some(function(p){return p.chk}))S.periods[0].chk=true}
 function titles(){return['彰化縣政府補助'+S.unit,'衛生福利部長照服務發展基金'+S.year+'年度一般性獎助經費','辦理布建社區照顧關懷據點'+(S.xiang?'及巷弄長照站':'')+'計畫']}
 async function toXlsx(){
@@ -242,7 +323,37 @@ async function toXlsx(){
  var CT={horizontal:'center',vertical:'middle',wrapText:true},LT={horizontal:'left',vertical:'middle'};
  function put(ws,r,c,v,o){var x=ws.getCell(r,c);x.value=v;x.font=(o&&o.font)||((typeof v==='number'||/^[\d.,%]+$/.test(String(v)))?FT:F);x.alignment=(o&&o.al)||CT;if(o&&o.bd)x.border=BD;if(typeof v==='number')x.numFmt='#,##0';return x}
  function title(ws,lines,n){lines.forEach(function(t,k){put(ws,k+1,1,t,{font:FB});ws.mergeCells(k+1,1,k+1,n)})}
- var ws=wb.addWorksheet('分批核銷表',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+function voucher(v){
+  var vs=wb.addWorksheet('支出憑證黏存單('+v.kind+')',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.5,right:.5,top:.6,bottom:.6,header:.3,footer:.3}}});
+  vs.columns=[{width:14.5}].concat([1,2,3,4,5,6,7,8,9,10].map(function(){return{width:3.6}}),[{width:10.5},{width:13.9},{width:25.8}]);
+  var VF={name:'標楷體',size:12},TF={name:'標楷體',size:18},WL={horizontal:'left',vertical:'middle',wrapText:true},q;
+  function m(r1,c1,r2,c2,val,o){o=o||{};if(!o.font)o.font=VF;put(vs,r1,c1,val,o);if(r1!==r2||c1!==c2)vs.mergeCells(r1,c1,r2,c2)}
+  vs.getRow(1).height=30;vs.getRow(2).height=36;vs.getRow(3).height=22;vs.getRow(4).height=22;
+  m(1,1,1,13,'彰　化　縣　政　府',{font:{name:'標楷體',size:18,underline:true}});
+  put(vs,1,14,'預算簽付號碼：',{font:VF,al:WL});
+  m(2,1,2,13,'支　出　憑　證　黏　存　單',{font:TF});
+  put(vs,2,14,(v.bno||'')+'　　　$'+fmt(v.amt),{font:VF,al:WL});
+  m(3,1,4,13,'所屬年度：'+S.year+' 年度');
+  put(vs,3,14,'支出收回號碼：',{font:VF,al:WL});put(vs,4,14,'預付費用沖銷號：',{font:VF,al:WL});
+  vs.getRow(5).height=44;
+  m(5,1,5,11,'傳票(付款憑單)編號：\n黏貼單據　　1　　張',{al:WL});
+  put(vs,5,12,'款項代墊人：',{font:VF,al:WL});m(5,13,5,14,'姓名：　　　　　　　　　(蓋職章)\n台銀帳號：',{al:WL});
+  m(6,1,9,1,'第　　　號');
+  vs.getRow(6).height=30;m(6,2,6,14,'工作(或業務)計畫：社政業務-社政業務-老人福利服務',{al:WL});
+  m(7,2,7,11,'金額');put(vs,7,12,'用途別',{font:VF});m(7,13,7,14,'獎補助費',{al:WL});
+  var str=('0000000000'+Math.round(v.amt)).slice(-10),f=str.search(/[1-9]/),U=['十','億','千','百','十','萬','千','百','十','元'];
+  if(f<0)f=9;
+  for(q=0;q<10;q++){put(vs,8,2+q,U[q],{font:VF});put(vs,9,2+q,q<f?(q===f-1?'$':''):str.charAt(q),{font:VF})}
+  vs.getRow(9).height=84;
+  m(8,12,9,12,'用途摘要');m(8,13,9,14,sumText(v),{al:WL});
+  vs.getRow(10).height=24;vs.getRow(11).height=24;vs.getRow(12).height=44;vs.getRow(13).height=44;
+  m(10,1,11,3,'經辦單位');m(10,4,10,11,'驗收或證明');m(11,4,11,11,'財物登記');m(10,12,11,12,'主(會)計單位');m(10,13,11,14,'機關長官\n或授權代簽人');
+  m(12,1,13,3,'');m(12,4,12,11,'');m(13,4,13,11,'');m(12,12,13,12,'');m(12,13,13,14,'');
+  for(r=5;r<=13;r++)for(c=1;c<=14;c++)vs.getCell(r,c).border=BD;
+  vs.getCell(5,12).border={top:thin,bottom:thin,left:thin};vs.getCell(5,13).border={top:thin,bottom:thin,right:thin};vs.getCell(5,14).border={top:thin,bottom:thin,right:thin};
+ }
+ var VV=vouchers();voucher(VV.main);if(VV.cap)voucher(VV.cap);
+  var ws=wb.addWorksheet('分批核銷表',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
  ws.columns=[{width:24},{width:16},{width:16},{width:16},{width:20}];
  title(ws,[T[0],T[1],T[2],(S.chong?'沖銷':'')+'分批(次)核銷表'],5);
  put(ws,5,1,'單位：新臺幣元',{al:{horizontal:'right'}});ws.mergeCells(5,1,5,5);
@@ -251,6 +362,7 @@ async function toXlsx(){
  var R=[['應付總額',cur5(A),A[5]],['截至上次已付金額',cur5(d.prev),d.prev[5]],['本次付款金額',cur5(d.cv),d.cv[5]],['截至本次已付金額',cur5(d.cum),d.cum[5]],['未付金額',cur5(A)-cur5(d.cum),A[5]-d.cum[5]]];
  R.forEach(function(x,k){var rw=8+k;put(ws,rw,1,x[0],{bd:1});put(ws,rw,2,x[1],{bd:1});put(ws,rw,3,x[2],{bd:1});put(ws,rw,4,x[1]+x[2],{bd:1})});
  for(r=6;r<=12;r++)for(c=1;c<=5;c++)ws.getCell(r,c).border=BD;
+ for(c=1;c<=4;c++)ws.getCell(10,c).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9D9D9'}};
  ws.mergeCells(6,1,7,1);ws.mergeCells(6,2,6,4);ws.mergeCells(7,5,12,5);
  put(ws,14,1,'承辦單位',{al:CT});put(ws,14,3,'主(會)計單位',{al:CT});
  var w2=wb.addWorksheet('累計請款表',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
@@ -266,10 +378,9 @@ async function toXlsx(){
  put(w2,row,1,'比率',{bd:1});put(w2,row,2,'82.00%',{bd:1});put(w2,row,3,'18.00%',{bd:1});for(j=4;j<=8;j++)put(w2,row,j,'',{bd:1});row++;
  line('剩餘金額',A.map(function(x,k){return x-d.cum[k]}));
  row+=2;put(w2,row,1,'承辦',{al:LT});put(w2,row,3,'科長',{al:LT});put(w2,row,5,'副處長',{al:LT});put(w2,row,7,'處長',{al:LT});
- if(S.mode===12)wb.removeWorksheet(ws.id);
+ if(isAnnual())wb.removeWorksheet(ws.id);
  return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-var pend=null;
 $('presets').onclick=function(e){var s=+e.target.dataset.p;if(!s)return;
  var has=S.periods.some(function(p){return sum(p.v)>0});
  if(has&&pend!==s){pend=s;$('pmsg').textContent='目前各期已填的金額會被清除，再按一次同一個按鈕確定。';$('pmsg').hidden=false;return}
