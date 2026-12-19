@@ -113,12 +113,12 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 .vch td.dg{text-align:center;vertical-align:middle;padding:2px 0;font-size:17px}
 .vch .vb td{text-align:center}
 .vch .vb2{margin-top:-1px}
-@page{size:A4;margin:15mm}
+@page{size:A4;margin:0}
 @media print{
  body{background:#fff}main{padding:0;max-width:none}
  .top,section.ctl,.sub,.note,.paperhead{display:none!important}
  section.pv{border:0;padding:0}.paperwrap{overflow:visible;background:#fff}
- .paper{border:0;width:auto;margin:0;min-height:0;page-break-after:always}
+ .paper{border:0;width:auto;margin:0;min-height:0;padding:15mm;box-sizing:border-box;page-break-after:always}
  .paper,.paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .paperwrap:last-of-type .paper{page-break-after:auto}
 }
@@ -137,7 +137,7 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 <div class="fld"><div class="lbl" style="margin-top:0">年度</div><div class="dd" id="dd"><button type="button" id="ddBtn" aria-haspopup="listbox" aria-expanded="false"><span id="ddTxt"></span><span aria-hidden="true">▾</span></button><div class="ddlist" id="ddList" role="listbox" hidden></div></div></div>
 </div>
 <table class="ntab"><thead><tr><th></th><th>經常門</th><th>資本門<small>有核銷才填</small></th></tr></thead><tbody>
-<tr><th>計畫編號</th><td><input type="text" id="pno" placeholder="例如 11○J○○○或11○Q○○○" aria-label="經常門計畫編號"></td><td><input type="text" id="pno2" placeholder="例如 11○K○○○、11○P○○○" aria-label="資本門計畫編號"></td></tr>
+<tr><th>計畫編號</th><td><input type="text" id="pno" placeholder="例如 11○J○○○或11○Q○○○" aria-label="經常門計畫編號"></td><td><input type="text" id="pno2" placeholder="例如 11○K○○○或11○P○○○" aria-label="資本門計畫編號"></td></tr>
 <tr><th>預算簽付號碼</th><td><input type="text" id="bno" placeholder="例如 002-115-0007772" aria-label="經常門預算簽付號碼"></td><td><input type="text" id="bno2" placeholder="例如 002-115-0000000" aria-label="資本門預算簽付號碼"></td></tr>
 </tbody></table>
 <p class="warn" id="capNote" hidden></p>
@@ -288,16 +288,16 @@ function voucherHtml(v){
 function wordVoucher(v){
  var str=('0000000000'+Math.round(v.amt)).slice(-10),f=str.search(/[1-9]/),i;if(f<0)f=9;
  var U=['十','億','千','百','十','萬','千','百','十','元'],FF="font-family:'標楷體','DFKai-SB',serif;font-size:12pt;",BD='border:1px solid #000;';
- function td(cs,rs,w,h,al,ex,inner){return '<td'+(cs>1?' colspan="'+cs+'"':'')+(rs>1?' rowspan="'+rs+'"':'')+' style="'+BD+FF+'width:'+w+'pt;'+(h?'height:'+h+'pt;':'')+'text-align:'+al+';vertical-align:middle;padding:1pt 4pt;'+(ex||'')+'">'+inner+'</td>'}
+ function td(cs,rs,w,h,al,ex,inner){return '<td width="'+Math.round(w*4/3)+'"'+(cs>1?' colspan="'+cs+'"':'')+(rs>1?' rowspan="'+rs+'"':'')+' style="'+BD+FF+'width:'+w+'pt;'+(h?'height:'+h+'pt;':'')+'text-align:'+al+';vertical-align:middle;padding:1pt 4pt;'+(ex||'')+'">'+inner+'</td>'}
  function nb(w,al,ex,inner){return '<td style="border:none;'+FF+'width:'+w+'pt;text-align:'+al+';vertical-align:middle;'+(ex||'')+'">'+inner+'</td>'}
- var h='<table style="width:500pt;border-collapse:collapse;table-layout:fixed;border:none"><tr style="height:38pt">'+nb(160,'left','','')+nb(190,'center','font-size:18pt;letter-spacing:.6em','<span style="text-decoration:underline">彰化縣政府</span>')+nb(150,'left','','預算簽付號碼：')+'</tr>'
+ var h='<table width="667" style="width:500pt;border-collapse:collapse;table-layout:fixed;border:none"><tr style="height:38pt">'+nb(160,'left','','')+nb(190,'center','font-size:18pt;letter-spacing:.6em','<span style="text-decoration:underline">彰化縣政府</span>')+nb(150,'left','','預算簽付號碼：')+'</tr>'
  +'<tr style="height:44pt">'+nb(160,'left','','')+nb(190,'center','font-size:18pt;letter-spacing:.3em','支出憑證黏存單')
- +'<td style="border:none;width:150pt;vertical-align:middle"><table style="width:100%;border-collapse:collapse"><tr>'+nb(80,'left','',esc(v.bno))+nb(70,'right','','$'+fmt(v.amt))+'</tr></table></td></tr>'
+ +nb(150,'left','',esc(v.bno)+'　　$'+fmt(v.amt))+'</tr>'
  +'<tr style="height:40pt">'+nb(160,'left','','')+nb(190,'center','','所屬年度：'+esc(S.year)+' 年度')+nb(150,'left','','支出收回號碼：<br>預付費用沖銷號：')+'</tr></table>';
  var W={A:72.5,D:17.7,L:52.5,C1:69.5,C2:128.5};
- h+='<table style="width:500pt;border-collapse:collapse;table-layout:fixed;margin-top:6pt"><colgroup><col width="'+W.A+'pt">'+('<col width="'+W.D+'pt">').repeat(10)+'<col width="'+W.L+'pt"><col width="'+W.C1+'pt"><col width="'+W.C2+'pt"></colgroup>';
+ h+='<table width="667" style="width:500pt;border-collapse:collapse;table-layout:fixed;margin-top:6pt"><colgroup><col width="'+Math.round(W.A*4/3)+'">'+('<col width="'+Math.round(W.D*4/3)+'">').repeat(10)+'<col width="'+Math.round(W.L*4/3)+'"><col width="'+Math.round(W.C1*4/3)+'"><col width="'+Math.round(W.C2*4/3)+'"></colgroup>';
  h+='<tr>'+td(11,1,249.5,46,'left','vertical-align:top;','傳票(付款憑單)編號：<br>黏貼單據　　1　　張')
-  +td(3,1,250.5,46,'left','','<table style="width:100%;border-collapse:collapse"><tr>'+nb(70,'left','','款項代墊人：')+nb(110,'left','vertical-align:top;','姓名：<br>台銀帳號：')+nb(60,'right','vertical-align:top;','(蓋職章)')+'</tr></table>')+'</tr>';
+  +td(3,1,250.5,46,'left','','款項代墊人：　姓名：　(蓋職章)<br>　　　　　　　台銀帳號：')+'</tr>';
  h+='<tr>'+td(1,4,W.A,0,'center','','第　　號')+td(13,1,427.5,34,'left','','工作(或業務)計畫：社政業務-社政業務-老人福利服務')+'</tr>';
  h+='<tr>'+td(10,1,177,22,'center','','金額')+td(1,1,W.L,22,'center','','用　途　別')+td(2,1,198,22,'left','','獎補助費')+'</tr>';
  h+='<tr>';for(i=0;i<10;i++)h+=td(1,1,W.D,24,'center','padding:0;',U[i]);
@@ -308,7 +308,7 @@ function wordVoucher(v){
  h+='<tr>'+td(3,2,107.9,72,'center','','&nbsp;')+td(8,1,141.6,72,'center','','&nbsp;')+td(2,2,122,72,'center','','&nbsp;')+td(1,2,128.5,72,'center','','&nbsp;')+'</tr>';
  h+='<tr>'+td(8,1,141.6,72,'center','','&nbsp;')+'</tr></table>';
  return h}
-function wordDoc(){var V=vouchers(),b=wordVoucher(V.main);if(V.cap)b='<div style="page-break-after:always">'+b+'</div>'+wordVoucher(V.cap);
+function wordDoc(){var V=vouchers(),b=wordVoucher(V.main);if(V.cap)b=b+'<br clear="all" style="page-break-before:always;mso-special-character:line-break">'+wordVoucher(V.cap);
  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>支出憑證黏存單</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page Section1{size:595.3pt 841.9pt;margin:56pt 42pt}div.Section1{page:Section1}body{font-family:"標楷體","DFKai-SB",serif;font-size:12pt}td{mso-line-height-rule:exactly}</style></head><body><div class="Section1">'+b+'</div></body></html>'}
 function renderVouchers(){var V=vouchers();$('pv0').innerHTML=voucherHtml(V.main);
  $('pv0b').innerHTML=V.cap?voucherHtml(V.cap):'';$('pv0b').parentNode.hidden=!V.cap;
