@@ -2,7 +2,12 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>核銷懶人神器</title>
+<title>據點案核銷小幫手</title>
+<meta property="og:title" content="據點案核銷小幫手">
+<meta property="og:site_name" content="據點案核銷小幫手">
+<meta property="og:description" content="填一次核准金額，每期只要輸入付款金額，就會自動算好核銷表。">
+<meta name="apple-mobile-web-app-title" content="據點案核銷小幫手">
+<meta name="twitter:title" content="據點案核銷小幫手">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
@@ -102,7 +107,15 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 .vch .vb2{margin-top:-1px}
 .vch .vcut{display:flex;align-items:center;gap:2mm;margin:2mm 0 0;white-space:nowrap}
 .vch .vcut:before,.vch .vcut:after{content:'';flex:1;border-top:1px dashed #000}
-.vch table.vlq{width:auto;table-layout:auto;margin:auto auto 0}
+.vch table.vlq{width:auto;table-layout:auto;margin:75mm auto 0}
+.paper.vch td.just{text-align:justify;text-justify:inter-character}
+.paper.alloc{font-size:14px}
+.alloc h3{font-weight:400;margin-bottom:12px}
+.paper.alloc table{table-layout:fixed;font-size:14px}
+.paper.alloc td{padding:8px 6px;line-height:1.6;vertical-align:middle}
+.paper.alloc td.l{text-align:left}
+.paper.alloc td.j{text-align:justify}
+.alloc .fn{font-size:12px;margin-top:14px;line-height:1.8}
 @page{size:A4;margin:0}
 @media print{
  body{background:#fff}main{padding:0;max-width:none}
@@ -111,15 +124,15 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
  .paper{border:0;width:auto;margin:0;min-height:0;padding:15mm;box-sizing:border-box;page-break-after:always}
  .paper,.paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .paper.vch{width:auto}
- .paperwrap:last-of-type .paper{page-break-after:auto}
+ .paper.lastpg{page-break-after:auto}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head>
 <body>
 <main>
-<header class="top"><h1>核銷懶人神器</h1><div class="toolbar" id="dl"><button class="big" id="clr">🗑 一鍵清除</button><button class="big" id="wrd" title="支出憑證黏存單">⬇ 下載 Word</button><button class="pri big" id="xls" title="分批(次)核銷表、累計請款表">⬇ 下載 Excel</button><button class="big" id="prt">🖨 列印</button><span class="note" id="dlmsg" hidden></span></div></header>
-<p class="sub">填一次核准金額，每期只要輸入付款金額，就會自動算好（含資本門時最多 4 張）。資料不會被儲存，重新開啟頁面會是空白。</p>
+<header class="top"><h1>據點案核銷小幫手</h1><div class="toolbar" id="dl"><button class="big" id="clr">🗑 一鍵清除</button><button class="big" id="wrd" title="支出憑證黏存單">⬇ 下載 Word</button><button class="pri big" id="xls" title="分批(次)核銷表、累計請款表、支出科目分攤表（有資本門時）">⬇ 下載 Excel</button><button class="big" id="prt">🖨 列印</button><span class="note" id="dlmsg" hidden></span></div></header>
+<p class="sub">填一次核准金額，每期只要輸入付款金額，就會自動算好（含資本門時最多 5 張）。資料不會被儲存，重新開啟頁面會是空白。</p>
 
 <section class="ctl">
 <h2>基本資料</h2>
@@ -158,7 +171,8 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 <div class="paperwrap"><div id="pv0b" class="paper vch"></div></div>
 <div class="paperwrap"><div id="p1" class="paper"></div></div>
 <div class="paperwrap"><div id="p2" class="paper"></div></div>
-<p class="note">Word＝支出憑證黏存單；Excel＝分批(次)核銷表、累計請款表。列印時每張表各占一頁，也可在列印視窗選「另存為 PDF」。</p>
+<div class="paperwrap" hidden><div id="p3" class="paper alloc"></div></div>
+<p class="note">Word＝支出憑證黏存單；Excel＝分批(次)核銷表、累計請款表（本次有資本門時，再加支出科目分攤表）。列印時每張表各占一頁，也可在列印視窗選「另存為 PDF」。</p>
 </section>
 </main>
 <script>
@@ -271,7 +285,7 @@ function voucherHtml(v){
  +"<tr><td class='c' rowspan='4'><div style='display:flex;justify-content:space-between;padding:0 3mm'><span>第</span><span>號</span></div></td><td colspan='12' style='height:8.5mm'>工作(或業務)計畫：社政業務-社政業務-老人福利服務</td></tr>"
  +"<tr><td class='c' colspan='10' style='height:5.5mm'>金額</td><td class='c' rowspan='2'><span class='sp'>用途別</span></td><td rowspan='2'>獎補助費</td></tr>"
  +"<tr>"+a+"</tr>"
- +"<tr>"+b+"<td class='c'>用途摘要</td><td>"+esc(sumText(v))+"</td></tr></table>"
+ +"<tr>"+b+"<td class='c'>用途摘要</td><td class='just'>"+esc(sumText(v))+"</td></tr></table>"
  +"<table class='vb2'><colgroup><col style='width:21.5%'><col style='width:28%'><col style='width:24.7%'><col style='width:25.8%'></colgroup>"
  +"<tr><td class='c' rowspan='2' style='height:12mm'>經辦單位</td><td class='c' style='height:6mm'>驗收或證明</td><td class='c' rowspan='2'>主(會)計單位</td><td class='c' rowspan='2'>機關長官<br>或授權代簽人</td></tr>"
  +"<tr><td class='c' style='height:6mm'>財物登記</td></tr>"
@@ -325,6 +339,27 @@ function zipStore(files){var enc=new TextEncoder(),parts=[],cd=[],off=0,cds=0;
 function renderVouchers(){var V=vouchers();$('pv0').innerHTML=voucherHtml(V.main);
  $('pv0b').innerHTML=V.cap?voucherHtml(V.cap):'';$('pv0b').parentNode.hidden=!V.cap;
  $('capNote').innerHTML=V.msg.map(esc).join('<br>');$('capNote').hidden=!V.msg.length}
+function money(n){n=Math.round(n);var w=Math.floor(n/10000),r=n%10000;return (w?fmt(w)+'萬'+(r?fmt(r):''):fmt(r))+'元整'}
+function alloc(){
+ var d=calc(),cap=d.cv[5];if(!(cap>0))return null;
+ var main=cur5(d.cv),u=S.unit.trim(),full=/^彰化/.test(u)?u:'彰化縣'+u;
+ var desc=function(k){return '補助'+full+'辦理「布建社區照顧關懷據點'+(S.xiang?'及巷弄長照站':'')+'計畫」'+k+'經費'};
+ var rows=[];
+ if(main>0)rows.push([S.pno.trim(),'社政業務\n-社政業務\n-老人福利服務','獎補助費',main,desc('經常門')]);
+ rows.push([S.pno2.trim(),'社福設施\n-社福設施\n-社福設施','獎補助費',cap,desc('資本門')]);
+ return{unit:full,rows:rows,
+  head:'所屬年度月份：'+S.year+'年度'+d.label+'　總金額新臺幣：'+money(main+cap),
+  total:'合計新臺幣：'+money(main+cap),
+  memo:main>0?'正本核於社政業務-社政業務-老人福利服務-獎補助費項下':'',
+  notes:['附註：','1.本表由承辦單位人員依據相關支出科目分攤支付款項填列。','2.各處在不牴觸政府支出憑證處理要點規定前提下，得依其業務特性及實際需要，酌予調整本表欄位格式。']}}
+function renderAlloc(){
+ var a=alloc(),el=$('p3');el.parentNode.hidden=!a;el.classList.toggle('lastpg',!!a);$('p2').classList.toggle('lastpg',!a);
+ if(!a){el.innerHTML='';return}
+ var br=function(t){return esc(t).replace(/\n/g,'<br>')};
+ var h="<h3>彰化縣政府</h3><h3>"+esc(a.unit)+"</h3><h3>支出科目分攤表</h3><table><colgroup>"+'<col style="width:16.66%">'.repeat(6)+"</colgroup><tr><td class='l' colspan='6'>"+esc(a.head)+"</td></tr><tr><td colspan='3'>科目</td><td rowspan='2'>金額</td><td rowspan='2'>說明</td><td rowspan='2'>備註</td></tr><tr><td>編號</td><td>計畫名稱</td><td>用途別<br>科目名稱</td></tr>";
+ a.rows.forEach(function(r,i){h+="<tr><td style='height:118px'>"+esc(r[0])+"</td><td>"+br(r[1])+"</td><td>"+r[2]+"</td><td>"+fmt(r[3])+"</td><td class='j'>"+esc(r[4])+"</td>"+(i?'':"<td class='j' rowspan='"+(a.rows.length+1)+"'>"+esc(a.memo)+"</td>")+"</tr>"});
+ h+="<tr><td class='l' colspan='5' style='height:48px'>"+esc(a.total)+"</td></tr></table><div class='fn'>"+a.notes.map(esc).join('<br>')+"</div>";
+ el.innerHTML=h}
 function render(){
  save();syncSeg();renderVouchers();
  var T1="彰化縣政府補助"+esc(S.unit),T2="衛生福利部長照服務發展基金"+esc(S.year)+"年度一般性獎助經費",T3="辦理布建社區照顧關懷據點"+(S.xiang?"及巷弄長照站":"")+"計畫";
@@ -348,6 +383,7 @@ function render(){
  h+=line("剩餘金額",A.map(function(x,j){return x-cum[j]}));
  h+="</table><div class='sig s4'><span class='sp'>承辦</span><span class='sp'>科長</span><span class='sp'>副處長</span><span class='sp'>處長</span></div>";
  $("p2").innerHTML=h;
+ renderAlloc();
 }
 function mlab(P,sel){if(sel.length===1)return P[sel[0]].label;var a=[],ok=true;sel.forEach(function(i){var m=/^(\d+)(?:-(\d+))?月份?$/.exec(P[i].label.trim());if(!m)ok=false;else a.push([+m[1],+(m[2]||m[1])])});if(ok){a.sort(function(x,y){return x[0]-y[0]});for(var j=1;j<a.length;j++)if(a[j][0]>a[j-1][1]+1)ok=false}if(ok){var s=a[0][0],e=Math.max.apply(null,a.map(function(x){return x[1]}));return s===e?s+'月份':s+'-'+e+'月份'}return sel.map(function(i){return P[i].label}).join('、')}
 function calc(){var P=S.periods,A=S.approved,sel=[],last=-1,i,c;P.forEach(function(p,j){if(p.chk){sel.push(j);last=j}});if(!sel.length){sel=[0];last=0}var prev=[0,0,0,0,0,0],cv=[0,0,0,0,0,0],cum=[0,0,0,0,0,0];for(i=0;i<=last;i++){var on=sel.indexOf(i)>=0;for(c=0;c<6;c++){cum[c]+=P[i].v[c];if(on)cv[c]+=P[i].v[c];else prev[c]+=P[i].v[c]}}return{k:last,P:P,A:A,prev:prev,cum:cum,cv:cv,label:mlab(P,sel)}}
@@ -386,6 +422,21 @@ async function toXlsx(){
  put(w2,row,1,'比率',{bd:1});put(w2,row,2,'82.00%',{bd:1});put(w2,row,3,'18.00%',{bd:1});for(j=4;j<=8;j++)put(w2,row,j,'',{bd:1});row++;
  line('剩餘金額',A.map(function(x,k){return x-d.cum[k]}));
  row+=2;put(w2,row,1,'承辦',{al:LT});put(w2,row,3,'科長',{al:LT});put(w2,row,5,'副處長',{al:LT});put(w2,row,7,'處長',{al:LT});
+ var a=alloc();
+ if(a){
+  var w3=wb.addWorksheet('支出科目分攤表',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  w3.columns=[{width:14},{width:17},{width:12},{width:12},{width:18},{width:16}];
+  title(w3,['彰化縣政府',a.unit,'支出科目分攤表'],6);
+  var JU={horizontal:'justify',vertical:'middle',wrapText:true},n=a.rows.length,end=7+n;
+  put(w3,4,1,a.head,{al:LT});put(w3,5,1,'科目');put(w3,5,4,'金額');put(w3,5,5,'說明');put(w3,5,6,'備註');
+  put(w3,6,1,'編號');put(w3,6,2,'計畫名稱');put(w3,6,3,'用途別\n科目名稱');w3.getRow(6).height=36;
+  a.rows.forEach(function(x,k){var rw=7+k;x.forEach(function(v,m){put(w3,rw,m+1,v,m===4?{al:JU}:null)});w3.getRow(rw).height=110});
+  put(w3,7,6,a.memo,{al:JU});put(w3,end,1,a.total,{al:LT});w3.getRow(end).height=36;
+  for(r=4;r<=end;r++)for(c=1;c<=6;c++)w3.getCell(r,c).border=BD;
+  w3.mergeCells(4,1,4,6);w3.mergeCells(5,1,5,3);w3.mergeCells(5,4,6,4);w3.mergeCells(5,5,6,5);w3.mergeCells(5,6,6,6);
+  w3.mergeCells(7,6,end,6);w3.mergeCells(end,1,end,5);
+  a.notes.forEach(function(t,k){var rw=end+2+k;put(w3,rw,1,t,{al:{horizontal:'left',vertical:'top',wrapText:true}});w3.mergeCells(rw,1,rw,6);if(k===2)w3.getRow(rw).height=36});
+ }
  if(isAnnual())wb.removeWorksheet(ws.id);
  return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
