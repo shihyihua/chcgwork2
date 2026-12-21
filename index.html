@@ -267,8 +267,8 @@ function vouchers(){
  var main={kind:'經常門',amt:cur5(D.cv),pno:p1,bno:b1,per:per};
  var cv=need?{kind:'資本門',amt:cap,pno:p2,bno:b2,per:per}:null;
  if(cap>0){var miss=[];if(!p2)miss.push('計畫編號');if(!b2)miss.push('預算簽付號碼');
-  if(miss.length)msg.push('本次有資本門 $'+fmt(cap)+'，會多一張「資本門」支出憑證黏存單，請填資本門的'+miss.join('、')+'。');
-  else msg.push('本次核銷含資本門，已多一張「資本門」支出憑證黏存單。')}
+  if(miss.length)msg.push('本次有資本門 $'+fmt(cap)+'，請填資本門的'+miss.join('、')+'。');
+  else msg.push('本次核銷含資本門，多2張資本門支出憑證黏存單及支出科目分攤表。')}
  if(cap===0&&p2)msg.push('你填了資本門計畫編號，判定這次要核銷資本門，但本次資本門金額是 0，請確認；若不需要，把資本門編號清空即可。');
  return{main:main,cap:cv,msg:msg}}
 function voucherHtml(v){
