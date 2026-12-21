@@ -392,7 +392,7 @@ function syncChong(){
  $('chongMsg').textContent=t;$('retBox').hidden=h!==1;
  [0,1,2].forEach(function(i){var e=$('pd'+i);if(document.activeElement!==e)e.value=fi(S.paid[h][i])})}
 function offsetHtml(o,T){
- var H="<h3>"+T+"<br><span style='color:#f00'>沖銷</span>分批(次)核銷表</h3><div class='unit'>單位：新臺幣元</div><table style='table-layout:fixed;margin-top:8px'><colgroup><col style='width:31%'><col style='width:16%'><col style='width:16%'><col style='width:16%'><col style='width:21%'></colgroup><tr><td rowspan='2'>項目</td><td colspan='3' style='font-size:18px'>"+o.label+"</td><td>備註</td></tr><tr><td>經常門</td><td>資本門</td><td>合計</td><td rowspan='"+(o.rows.length+1)+"' style='font-size:12px;text-align:left;vertical-align:top;white-space:pre-wrap;color:#f00'>"+esc(o.note)+"</td></tr>";
+ var H="<h3>"+T+"<br>沖銷分批(次)核銷表</h3><div class='unit'>單位：新臺幣元</div><table style='table-layout:fixed;margin-top:8px'><colgroup><col style='width:31%'><col style='width:16%'><col style='width:16%'><col style='width:16%'><col style='width:21%'></colgroup><tr><td rowspan='2'>項目</td><td colspan='3' style='font-size:18px'>"+o.label+"</td><td>備註</td></tr><tr><td>經常門</td><td>資本門</td><td>合計</td><td rowspan='"+(o.rows.length+1)+"' style='font-size:12px;text-align:left;vertical-align:middle;white-space:pre-wrap'>"+esc(o.note)+"</td></tr>";
  o.rows.forEach(function(r){var v=r[1];H+="<tr"+(r[2]?" style='background:#"+r[2]+"'":"")+"><td class='l' style='white-space:pre-line'>"+r[0]+"</td><td>"+fmt(v[0])+"</td><td>"+fmt(v[1])+"</td><td class='b'>"+fmt(v[0]+v[1])+"</td></tr>"});
  return H+"</table><div class='sig'><span>承辦<br>單位</span><span>主(會)計<br>單位</span></div>"}
 function render(){
@@ -451,8 +451,7 @@ async function toXlsx(){
  }else{
  var o=offset(),last=o.h===1?11:10;
  wb=new ExcelJS.Workbook();await wb.xlsx.load(b64buf(OFFTPL[o.h]));ws=wb.worksheets[0];
- var ft={name:'標楷體',size:16},fr={name:'標楷體',size:16,color:{argb:'FFFF0000'}};
- ws.getCell('A1').value={richText:[{text:T.join('\n')+'\n',font:ft},{text:'沖銷',font:fr},{text:'分批(次)核銷表',font:ft}]};
+ ws.getCell('A1').value=T.concat('沖銷分批(次)核銷表').join('\n');
  var CL=['B','C'],X=function(a,fo,v){ws.getCell(a).value=fo?{formula:fo,result:v}:v},cl=function(k,c){return CL[c]+(4+k)};
  o.rows.forEach(function(x,k){[0,1].forEach(function(c){var v=x[1][c],r=function(j){return cl(j,c)},fo=null;
   if(k===4)fo=r(2)+'+'+r(3);else if(k===5)fo=r(1)+'-'+r(2)+'-'+r(3);
@@ -461,7 +460,10 @@ async function toXlsx(){
   else if(k===7)fo=r(0)+'-'+r(1)+'+'+r(6);
   X(cl(k,c),fo,v)});
   X('D'+(4+k),'B'+(4+k)+'+C'+(4+k),x[1][0]+x[1][1])});
- ws.getCell('E3').value=o.note;
+ ws.getCell('E3').value=o.note;ws.getCell('E3').alignment={horizontal:'left',vertical:'middle',wrapText:true};
+ var K={argb:'FF000000'};ws.eachRow({includeEmpty:true},function(r){r.eachCell({includeEmpty:true},function(c){var v=c.value;
+  if(v&&v.richText)v.richText.forEach(function(t){if(t.font&&t.font.color)t.font=Object.assign({},t.font,{color:K})});
+  var f=c.font;if(f&&f.color&&f.color.argb&&/^FFFF0000$/i.test(f.color.argb))c.font=Object.assign({},f,{color:K})})});
  ws.pageSetup.fitToPage=true;ws.pageSetup.fitToWidth=1;ws.pageSetup.fitToHeight=0;
  }
  var w2=wb.addWorksheet('累計請款表',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
