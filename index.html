@@ -185,7 +185,7 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 <div class="paperwrap"><div id="p1" class="paper"></div></div>
 <div class="paperwrap"><div id="p2" class="paper"></div></div>
 <div class="paperwrap" hidden><div id="p3" class="paper alloc"></div></div>
-<p class="note">Word＝支出憑證黏存單；Excel＝分批(次)核銷表、累計請款表（本次有資本門時，再加支出科目分攤表）。列印時每張表各占一頁，也可在列印視窗選「另存為 PDF」。</p>
+<p class="note">Word＝支出憑證黏存單（本次有資本門時，再加支出科目分攤表）；Excel＝分批(次)核銷表、累計請款表。列印時每張表各占一頁，也可在列印視窗選「另存為 PDF」。</p>
 </section>
 </main>
 <script>
@@ -361,6 +361,22 @@ function fillChong(tbl,v){
 function notesHtml(){var d=new DOMParser().parseFromString(TPL2['word/document.xml'],'application/xml'),n=0,h='';
  kids(d.getElementsByTagNameNS(WNS,'body')[0],'p').forEach(function(p){var t=pText(p);if(!t.trim()||t.indexOf('----')>-1)return;
   if(wEls(p,'numPr').length)t='('+(++n)+') '+t;h+='<div>'+esc(t)+'</div>'});return "<div class='vnotes'>"+h+"</div>"}
+function allocXml(a){
+ var W=[1793,1793,1793,1793,1793,1792],x=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
+ var run=function(t,sz){return '<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體"/><w:sz w:val="'+sz+'"/></w:rPr>'+String(t).split('\n').map(function(l){return '<w:t xml:space="preserve">'+x(l)+'</w:t>'}).join('<w:br/>')+'</w:r>'};
+ var para=function(t,jc,sz){return '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="'+(jc||'center')+'"/></w:pPr>'+run(t,sz||22)+'</w:p>'};
+ var col=0,cell=function(t,o){o=o||{};var n=o.span||1,w=W.slice(col,col+n).reduce(function(p,q){return p+q},0);col+=n;
+  return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(n>1?'<w:gridSpan w:val="'+n+'"/>':'')+(o.vm?'<w:vMerge w:val="'+o.vm+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+para(t,o.jc)+'</w:tc>'};
+ var row=function(h,f){col=0;var c=f();return '<w:tr>'+(h?'<w:trPr><w:trHeight w:val="'+h+'"/></w:trPr>':'')+c+'</w:tr>'};
+ var bd=['top','left','bottom','right','insideH','insideV'].map(function(k){return '<w:'+k+' w:val="single" w:sz="4" w:space="0" w:color="000000"/>'}).join('');
+ var h=para('彰化縣政府','center',28)+para(a.unit,'center',28)+para('支出科目分攤表','center',28)
+  +'<w:tbl><w:tblPr><w:tblW w:w="10757" w:type="dxa"/><w:tblBorders>'+bd+'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+W.map(function(w){return '<w:gridCol w:w="'+w+'"/>'}).join('')+'</w:tblGrid>';
+ h+=row(0,function(){return cell(a.head,{span:6,jc:'left'})});
+ h+=row(0,function(){return cell('科目',{span:3})+cell('金額',{vm:'restart'})+cell('說明',{vm:'restart'})+cell('備註',{vm:'restart'})});
+ h+=row(0,function(){return cell('編號')+cell('計畫名稱')+cell('用途別\n科目名稱')+cell('',{vm:'continue'})+cell('',{vm:'continue'})+cell('',{vm:'continue'})});
+ a.rows.forEach(function(r,i){h+=row(1770,function(){return cell(r[0])+cell(r[1])+cell(r[2])+cell(fmt(r[3]))+cell(r[4],{jc:'both'})+cell(i?'':a.memo,{vm:i?'continue':'restart',jc:'both'})})});
+ h+=row(720,function(){return cell(a.total,{span:5,jc:'left'})+cell('',{vm:'continue'})});
+ return h+'</w:tbl>'+a.notes.map(function(t){return para(t,'left')}).join('')}
 function buildDocx(){
  var V=vouchers(),TP=S.chong?TPL2:TPL,fill=S.chong?fillChong:fillVoucher,doc=new DOMParser().parseFromString(TP['word/document.xml'],'application/xml'),body=doc.getElementsByTagNameNS(WNS,'body')[0];
  var sect=kids(body,'sectPr')[0],blocks=Array.prototype.filter.call(body.childNodes,function(n){return n.nodeType===1&&n!==sect}),copy=null;
@@ -368,6 +384,9 @@ function buildDocx(){
  fill(blocks.filter(function(n){return n.localName==='tbl'})[0],V.main);
  if(copy){var pb=doc.createElementNS(WNS,'w:p'),pr=doc.createElementNS(WNS,'w:r'),br=doc.createElementNS(WNS,'w:br');br.setAttributeNS(WNS,'w:type','page');pr.appendChild(br);pb.appendChild(pr);body.insertBefore(pb,sect);
   fill(copy.filter(function(n){return n.localName==='tbl'})[0],V.cap);copy.forEach(function(n){body.insertBefore(n,sect)})}
+ var al=alloc();
+ if(al){var frag=new DOMParser().parseFromString('<w:body xmlns:w="'+WNS+'"><w:p><w:r><w:br w:type="page"/></w:r></w:p>'+allocXml(al)+'</w:body>','application/xml');
+  Array.prototype.slice.call(frag.documentElement.childNodes).forEach(function(n){body.insertBefore(doc.importNode(n,true),sect)})}
  var enc=new TextEncoder(),out=[];
  Object.keys(TP).forEach(function(n){out.push([n,enc.encode(n==='word/document.xml'?'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,''):TP[n])])});
  return zipStore(out)}
@@ -520,22 +539,7 @@ async function toXlsx(){
  put(w2,row,1,'比率',{bd:1});put(w2,row,2,'82.00%',{bd:1});put(w2,row,3,'18.00%',{bd:1});for(j=4;j<=8;j++)put(w2,row,j,'',{bd:1});row++;
  line('剩餘金額',A.map(function(x,k){return x-d.cum[k]}));
  row+=2;put(w2,row,1,'承辦',{al:LT});put(w2,row,3,'科長',{al:LT});put(w2,row,5,'副處長',{al:LT});put(w2,row,7,'處長',{al:LT});
- var a=alloc();
- if(a){
-  var w3=wb.addWorksheet('支出科目分攤表',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  w3.columns=[{width:14},{width:17},{width:12},{width:12},{width:18},{width:16}];
-  title(w3,['彰化縣政府',a.unit,'支出科目分攤表'],6);
-  var JU={horizontal:'justify',vertical:'middle',wrapText:true},n=a.rows.length,end=7+n;
-  put(w3,4,1,a.head,{al:LT});put(w3,5,1,'科目');put(w3,5,4,'金額');put(w3,5,5,'說明');put(w3,5,6,'備註');
-  put(w3,6,1,'編號');put(w3,6,2,'計畫名稱');put(w3,6,3,'用途別\n科目名稱');w3.getRow(6).height=36;
-  a.rows.forEach(function(x,k){var rw=7+k;x.forEach(function(v,m){put(w3,rw,m+1,v,m===4?{al:JU}:null)});w3.getRow(rw).height=110});
-  put(w3,7,6,a.memo,{al:JU});put(w3,end,1,a.total,{al:LT});w3.getRow(end).height=36;
-  for(r=4;r<=end;r++)for(c=1;c<=6;c++)w3.getCell(r,c).border=BD;
-  w3.mergeCells(4,1,4,6);w3.mergeCells(5,1,5,3);w3.mergeCells(5,4,6,4);w3.mergeCells(5,5,6,5);w3.mergeCells(5,6,6,6);
-  w3.mergeCells(7,6,end,6);w3.mergeCells(end,1,end,5);
-  a.notes.forEach(function(t,k){var rw=end+2+k;put(w3,rw,1,t,{al:{horizontal:'left',vertical:'top',wrapText:true}});w3.mergeCells(rw,1,rw,6);if(k===2)w3.getRow(rw).height=36});
- }
- if(!S.chong)fitCols(ws,'p1',5);fitCols(w2,'p2',8);if(a)fitCols(w3,'p3',6);
+ if(!S.chong)fitCols(ws,'p1',5);fitCols(w2,'p2',8);
  if(isAnnual())wb.removeWorksheet(ws.id);
  return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
