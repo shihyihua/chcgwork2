@@ -111,6 +111,7 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 .vch table.vlq{width:90.7mm;table-layout:fixed;margin:75mm auto 0}
 .vch .vh.ch{grid-template-rows:auto auto auto}.vch .vnotes{font-size:8pt;line-height:1.5;margin-top:2mm}.vch table.vlq.ch{margin-top:2mm}.paper.vch table.vlq.ch td{font-size:8pt}
 .paper.vch td.just{text-align:justify;text-justify:inter-character}
+.paper table.cumt{table-layout:fixed}.paper .cumt td,.paper .cumt th{padding:1px 4px;line-height:1.25}.paper .cumt tr{height:var(--rh)}.paper .cumt tr.hd{height:52px}
 .paper.off td,.paper.off th{padding:8px 4px}
 .ntab input:disabled{opacity:.4;cursor:not-allowed}.ntab .err{color:#c62828;font-size:12px;line-height:1.4}.ntab .err:empty,.ntab input:disabled+.err{display:none}.paper.off td.l{text-align:left}.paper.off tr{height:53px}.paper.off tr:first-child{height:40px}.paper.off table.offt{table-layout:fixed;width:650px;margin:0 auto}.paper.off table.offt td{padding:0 4px;font-size:14px;line-height:1.15}.offtitle{height:133px;overflow:hidden}.offtitle h3{line-height:1.5}.paper.off .offtitle .unit{margin:0}
 .paper.alloc{font-size:14px}
@@ -129,6 +130,7 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
  .paper,.paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .paper.vch{width:auto}
  .paper.lastpg{page-break-after:auto}
+ #p2{padding:10mm 8mm}#p2 table,#p2 .sig{page-break-inside:avoid;break-inside:avoid}#p2 .sig .sp{margin-bottom:40px}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -175,6 +177,8 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 <select id="cur" hidden></select>
 <div class="lbl" style="margin-top:12px">分批(次)核銷表備註（選填，會印在備註欄）</div>
 <textarea id="remark" rows="2" placeholder="需要時再填"></textarea>
+<div class="row" style="margin-top:8px"><button type="button" data-add="物品費用">＋ 物品費用獨立核銷列</button><button type="button" data-add="資本門">＋ 資本門獨立核銷列</button></div>
+<p class="note">獨立核銷列會加在目前勾選的期別下方，請在該列填入金額。</p>
 <p class="note">勾選「本次核銷」的期別，會顯示在分批(次)核銷表；累計請款表會完整列出從第一期到本次為止的所有期別。<br>「業務費合計」是方便欄位：輸入後自動拆成衛福部與縣配合；也可以直接改後面兩格。經常門＝業務費（衛福部＋縣配合）＋專職人員服務費＋勞健退＋物品費用。</p>
 </section>
 
@@ -267,7 +271,7 @@ $("unit").value=S.unit;$("unit").oninput=function(){S.unit=this.value;render()};
  document.addEventListener("click",function(e){if(!$("dd").contains(e.target))open(false)});
  document.addEventListener("keydown",function(e){if(e.key==="Escape")open(false)});
  window.markYear=mark;mark()})();
-function syncSeg(){['bno','bno2'].forEach(function(k){$(k).disabled=!!S.chong});Array.prototype.forEach.call(document.querySelectorAll('.chrow'),function(r){r.hidden=!S.chong});[["segX","xiang"],["segC","chong"]].forEach(function(p){Array.prototype.forEach.call($(p[0]).children,function(b){b.classList.toggle("on",(+b.dataset.v===1)===!!S[p[1]])})});
+function syncSeg(){Array.prototype.forEach.call(document.querySelectorAll('[data-add]'),function(b){b.disabled=!!S.chong});['bno','bno2'].forEach(function(k){$(k).disabled=!!S.chong});Array.prototype.forEach.call(document.querySelectorAll('.chrow'),function(r){r.hidden=!S.chong});[["segX","xiang"],["segC","chong"]].forEach(function(p){Array.prototype.forEach.call($(p[0]).children,function(b){b.classList.toggle("on",(+b.dataset.v===1)===!!S[p[1]])})});
  var an=isAnnual();$("annualNote").hidden=!an;$("segC").style.opacity=an?".45":"";
  Array.prototype.forEach.call(document.querySelectorAll("#presets button"),function(b){b.disabled=!!S.chong&&+b.dataset.p!==6});$("cust").disabled=$("custgo").disabled=!!S.chong;$("p1").parentNode.hidden=an}
 [["segX","xiang"],["segC","chong"]].forEach(function(p){$(p[0]).onclick=function(e){var v=e.target.dataset.v;if(v===undefined)return;
@@ -282,7 +286,7 @@ $("clr").onclick=function(){
  $("unit").value='';['pno','pno2','bno','bno2','ono','ono2','pdate','pdate2','vno','vno2','remark'].forEach(function(k){$(k).value=''});$('ret').value='';$("cust").value='';$("pmsg").hidden=true;$("dlmsg").hidden=true;
  window.markYear();buildGrid();markMode();render()};
 function parts(t){return String(t||'').split(/[,，、;；\s\/]+/).filter(Boolean)}
-function sumText(v){return (S.chong?'預付沖銷':'補助')+S.unit+'辦理「布建社區照顧關懷據點'+(S.xiang?'及巷弄長照站':'')+'計畫」'+v.per+v.kind+'經費（計畫編號：'+v.pno+'）'}
+function sumText(v){return (S.chong?'預付沖銷':'補助')+S.unit+'辦理「布建社區照顧關懷據點'+(S.xiang?'及巷弄長照站':'')+'計畫」'+(v.per==='資本門'?'':v.per)+(v.per==='物品費用'?'':v.kind)+'經費（計畫編號：'+v.pno+'）'}
 function roc(t){t=String(t||'').trim();var m=/^(\d{3})(\d{2})(\d{2})$/.exec(t);return m?+m[1]+'年'+ +m[2]+'月'+ +m[3]+'日':''}
 function vouchers(){
  var D=calc(),cap=D.cv[5],p1=S.pno.trim(),p2=S.pno2.trim(),b1=S.chong?'':S.bno.trim(),b2=S.chong?'':S.bno2.trim(),need=cap>0,per=D.label.replace(/月份$/,'月'),msg=[];
@@ -465,7 +469,7 @@ function render(){
  // Table 2
  var tot=function(v){return sum(v)};
  var line=function(lab,v){return "<tr><td>"+esc(lab)+"</td>"+v.map(function(x){return "<td>"+fmt(x)+"</td>"}).join("")+"<td>"+fmt(tot(v))+"</td></tr>"};
- h="<h3>"+T1+"<br>"+T2+"<br>"+T3+"<br>累計請款表</h3><div class='unit'>縣市政府至少應配合編列比率： 彰化縣18%以上<br>單位：新臺幣元</div><table><tr><th>項目</th><th>業務費<br>－衛福部</th><th>業務費<br>－縣配合</th><th>專職人員<br>服務費</th><th>專職人員<br>勞健退</th><th>物品費用</th><th>資本門</th><th>總計</th></tr>";
+ h="<h3>"+T1+"<br>"+T2+"<br>"+T3+"<br>累計請款表</h3><div class='unit'>縣市政府至少應配合編列比率： 彰化縣18%以上<br>單位：新臺幣元</div><table class='cumt' style='--rh:"+Math.max(22,Math.min(38,Math.floor(600/(k+5))))+"px'><colgroup><col style='width:14%'>"+"<col style='width:12.28%'>".repeat(7)+"</colgroup><tr class='hd'><th>項目</th><th>業務費<br>－衛福部</th><th>業務費<br>－縣配合</th><th>專職人員<br>服務費</th><th>專職人員<br>勞健退</th><th>物品費用</th><th>資本門</th><th>總計</th></tr>";
  h+=line("核准金額",A);
  for(i=0;i<=k;i++)h+=line(P[i].label,P[i].v);
  h+=line("累計金額",cum);
@@ -540,6 +544,8 @@ async function toXlsx(){
  line('剩餘金額',A.map(function(x,k){return x-d.cum[k]}));
  row+=2;put(w2,row,1,'承辦',{al:LT});put(w2,row,3,'科長',{al:LT});put(w2,row,5,'副處長',{al:LT});put(w2,row,7,'處長',{al:LT});
  if(!S.chong)fitCols(ws,'p1',5);fitCols(w2,'p2',8);
+ var rh=Math.max(17,Math.min(30,Math.floor(540/(d.k+5))));for(r=8;r<8+d.k+5;r++)w2.getRow(r).height=rh;w2.getRow(7).height=36;
+ w2.pageSetup.fitToHeight=1;w2.pageSetup.horizontalCentered=true;w2.pageSetup.margins={left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2};
  if(isAnnual())wb.removeWorksheet(ws.id);
  return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
@@ -568,6 +574,9 @@ $('wrd').onclick=function(){try{$('dlmsg').hidden=true;saveBlob(buildDocx(),'支
 function markMode(){Array.prototype.forEach.call(document.querySelectorAll('#presets button'),function(b){b.classList.toggle('on',+b.dataset.p===S.mode)})}
 ['ono','ono2','pdate','pdate2','vno','vno2'].forEach(function(k){$(k).value=S[k]||'';$(k).addEventListener('input',function(){S[k]=this.value;renderVouchers()})});
 buildGrid();render();markMode();
+Array.prototype.forEach.call(document.querySelectorAll('[data-add]'),function(b){b.addEventListener('click',function(){
+ var at=0;S.periods.forEach(function(p,j){if(p.chk)at=j;p.chk=false});
+ S.periods.splice(at+1,0,{label:b.getAttribute('data-add'),v:[0,0,0,0,0,0],chk:true});S.cur=at+1;buildGrid();render()})});
 [['bno',13],['bno2',13],['pdate',7],['pdate2',7]].forEach(function(f){var k=f[0],max=f[1],el=$(k),bn=max===13,er=document.createElement('div');
  er.className='err';er.setAttribute('role','alert');el.parentNode.appendChild(er);
  var digits=function(t){return t.replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296}).replace(/\D/g,'')};
