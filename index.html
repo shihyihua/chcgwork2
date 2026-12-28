@@ -177,8 +177,6 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 <select id="cur" hidden></select>
 <div class="lbl" style="margin-top:12px">分批(次)核銷表備註（選填，會印在備註欄）</div>
 <textarea id="remark" rows="2" placeholder="需要時再填"></textarea>
-<div class="row" style="margin-top:8px"><button type="button" data-add="物品費用">＋ 物品費用獨立核銷列</button><button type="button" data-add="資本門">＋ 資本門獨立核銷列</button></div>
-<p class="note">獨立核銷列會加在目前勾選的期別下方，請在該列填入金額。</p>
 <p class="note">勾選「本次核銷」的期別，會顯示在分批(次)核銷表；累計請款表會完整列出從第一期到本次為止的所有期別。<br>「業務費合計」是方便欄位：輸入後自動拆成衛福部與縣配合；也可以直接改後面兩格。經常門＝業務費（衛福部＋縣配合）＋專職人員服務費＋勞健退＋物品費用。</p>
 </section>
 
@@ -271,7 +269,7 @@ $("unit").value=S.unit;$("unit").oninput=function(){S.unit=this.value;render()};
  document.addEventListener("click",function(e){if(!$("dd").contains(e.target))open(false)});
  document.addEventListener("keydown",function(e){if(e.key==="Escape")open(false)});
  window.markYear=mark;mark()})();
-function syncSeg(){Array.prototype.forEach.call(document.querySelectorAll('[data-add]'),function(b){b.disabled=!!S.chong});['bno','bno2'].forEach(function(k){$(k).disabled=!!S.chong});Array.prototype.forEach.call(document.querySelectorAll('.chrow'),function(r){r.hidden=!S.chong});[["segX","xiang"],["segC","chong"]].forEach(function(p){Array.prototype.forEach.call($(p[0]).children,function(b){b.classList.toggle("on",(+b.dataset.v===1)===!!S[p[1]])})});
+function syncSeg(){['bno','bno2'].forEach(function(k){$(k).disabled=!!S.chong});Array.prototype.forEach.call(document.querySelectorAll('.chrow'),function(r){r.hidden=!S.chong});[["segX","xiang"],["segC","chong"]].forEach(function(p){Array.prototype.forEach.call($(p[0]).children,function(b){b.classList.toggle("on",(+b.dataset.v===1)===!!S[p[1]])})});
  var an=isAnnual();$("annualNote").hidden=!an;$("segC").style.opacity=an?".45":"";
  Array.prototype.forEach.call(document.querySelectorAll("#presets button"),function(b){b.disabled=!!S.chong&&+b.dataset.p!==6});$("cust").disabled=$("custgo").disabled=!!S.chong;$("p1").parentNode.hidden=an}
 [["segX","xiang"],["segC","chong"]].forEach(function(p){$(p[0]).onclick=function(e){var v=e.target.dataset.v;if(v===undefined)return;
@@ -574,9 +572,6 @@ $('wrd').onclick=function(){try{$('dlmsg').hidden=true;saveBlob(buildDocx(),'支
 function markMode(){Array.prototype.forEach.call(document.querySelectorAll('#presets button'),function(b){b.classList.toggle('on',+b.dataset.p===S.mode)})}
 ['ono','ono2','pdate','pdate2','vno','vno2'].forEach(function(k){$(k).value=S[k]||'';$(k).addEventListener('input',function(){S[k]=this.value;renderVouchers()})});
 buildGrid();render();markMode();
-Array.prototype.forEach.call(document.querySelectorAll('[data-add]'),function(b){b.addEventListener('click',function(){
- var at=0;S.periods.forEach(function(p,j){if(p.chk)at=j;p.chk=false});
- S.periods.splice(at+1,0,{label:b.getAttribute('data-add'),v:[0,0,0,0,0,0],chk:true});S.cur=at+1;buildGrid();render()})});
 [['bno',13],['bno2',13],['pdate',7],['pdate2',7]].forEach(function(f){var k=f[0],max=f[1],el=$(k),bn=max===13,er=document.createElement('div');
  er.className='err';er.setAttribute('role','alert');el.parentNode.appendChild(er);
  var digits=function(t){return t.replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296}).replace(/\D/g,'')};
