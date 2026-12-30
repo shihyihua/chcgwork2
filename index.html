@@ -572,7 +572,7 @@ $('wrd').onclick=function(){try{$('dlmsg').hidden=true;saveBlob(buildDocx(),'支
 function markMode(){Array.prototype.forEach.call(document.querySelectorAll('#presets button'),function(b){b.classList.toggle('on',+b.dataset.p===S.mode)})}
 ['ono','ono2','pdate','pdate2','vno','vno2'].forEach(function(k){$(k).value=S[k]||'';$(k).addEventListener('input',function(){S[k]=this.value;renderVouchers()})});
 buildGrid();render();markMode();
-[['bno',13],['bno2',13],['pdate',7],['pdate2',7]].forEach(function(f){var k=f[0],max=f[1],el=$(k),bn=max===13,er=document.createElement('div');
+[['bno',13],['bno2',13],['pdate',7],['pdate2',7]].forEach(function(f){var k=f[0],max=f[1],el=$(k),bn=k==='bno',er=document.createElement('div');
  er.className='err';er.setAttribute('role','alert');el.parentNode.appendChild(er);
  var digits=function(t){return t.replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296}).replace(/\D/g,'')};
  var short=function(d){return d&&d.length<max?'錯誤：須打滿'+max+'碼，目前只有'+d.length+'碼。':''};
