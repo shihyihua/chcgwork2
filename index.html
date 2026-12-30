@@ -148,7 +148,7 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 </div>
 <table class="ntab"><thead><tr><th></th><th>經常門</th><th>資本門<small>有核銷才填</small></th></tr></thead><tbody>
 <tr><th>計畫編號</th><td><input type="text" id="pno" placeholder="例如 11○J○○○或11○Q○○○" aria-label="經常門計畫編號"></td><td><input type="text" id="pno2" placeholder="例如 11○K○○○或11○P○○○" aria-label="資本門計畫編號"></td></tr>
-<tr><th>預算簽付號碼</th><td><input type="text" id="bno" placeholder="例如 0021150007772" inputmode="numeric" aria-label="經常門預算簽付號碼"></td><td><input type="text" id="bno2" placeholder="例如 0021150000000" inputmode="numeric" aria-label="資本門預算簽付號碼"></td></tr>
+<tr><th>預算簽付號碼</th><td><input type="text" id="bno" placeholder="例如 0021150007772" inputmode="numeric" aria-label="經常門預算簽付號碼"></td><td><input type="text" id="bno2" placeholder="例如 002-115-0007719 或 115A07585" aria-label="資本門預算簽付號碼"></td></tr>
 <tr class="chrow" hidden><th>沖銷批號/預付費用沖銷號</th><td><input type="text" id="ono" placeholder="例如 0026115122243" aria-label="經常門沖銷批號/預付費用沖銷號"></td><td><input type="text" id="ono2" placeholder="例如 0026115122244" aria-label="資本門沖銷批號/預付費用沖銷號"></td></tr>
 <tr class="chrow" hidden><th>傳票號碼</th><td><input type="text" id="vno" placeholder="例如 002651150909455" aria-label="經常門傳票號碼"></td><td><input type="text" id="vno2" placeholder="例如 002651150909456" aria-label="資本門傳票號碼"></td></tr>
 <tr class="chrow" hidden><th>製票日期/撥款日期</th><td><input type="text" id="pdate" placeholder="例如 1150904" inputmode="numeric" aria-label="經常門製票日期/撥款日期"></td><td><input type="text" id="pdate2" placeholder="例如 1150904" inputmode="numeric" aria-label="資本門製票日期/撥款日期"></td></tr>
@@ -572,7 +572,7 @@ $('wrd').onclick=function(){try{$('dlmsg').hidden=true;saveBlob(buildDocx(),'支
 function markMode(){Array.prototype.forEach.call(document.querySelectorAll('#presets button'),function(b){b.classList.toggle('on',+b.dataset.p===S.mode)})}
 ['ono','ono2','pdate','pdate2','vno','vno2'].forEach(function(k){$(k).value=S[k]||'';$(k).addEventListener('input',function(){S[k]=this.value;renderVouchers()})});
 buildGrid();render();markMode();
-[['bno',13],['bno2',13],['pdate',7],['pdate2',7]].forEach(function(f){var k=f[0],max=f[1],el=$(k),bn=k==='bno',er=document.createElement('div');
+[['bno',13],['pdate',7],['pdate2',7]].forEach(function(f){var k=f[0],max=f[1],el=$(k),bn=k==='bno',er=document.createElement('div');
  er.className='err';er.setAttribute('role','alert');el.parentNode.appendChild(er);
  var digits=function(t){return t.replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296}).replace(/\D/g,'')};
  var short=function(d){return d&&d.length<max?'錯誤：須打滿'+max+'碼，目前只有'+d.length+'碼。':''};
@@ -584,6 +584,20 @@ buildGrid();render();markMode();
   renderVouchers()});
  el.addEventListener('blur',function(){var m=short(digits(this.value));if(m||!this.value)er.textContent=m});
  $('clr').addEventListener('click',function(){er.textContent=''})});
+(function(){var el=$('bno2'),er=document.createElement('div');er.className='err';er.setAttribute('role','alert');el.parentNode.appendChild(er);
+ function clean(t){var v='',bad=false,over=false;
+  t.toUpperCase().replace(/[０-９Ａ-Ｚ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/-/g,'').split('').forEach(function(c){
+   var letter=/[A-Z]/.test(v);
+   if(!(/\d/.test(c)||(/[A-Z]/.test(c)&&v.length===3&&!letter))){bad=true;return}
+   if(v.length>=(letter?9:13)){over=true;return}v+=c});
+  return{v:v,bad:bad,over:over,max:/[A-Z]/.test(v)?9:13}}
+ function fm(v){return /[A-Z]/.test(v)?v:[v.slice(0,3),v.slice(3,6),v.slice(6)].filter(Boolean).join('-')}
+ el.addEventListener('input',function(){var c=clean(this.value),head=fm(clean(this.value.slice(0,this.selectionStart)).v),out=fm(c.v);
+  this.value=out;var pos=Math.min(head.length,out.length);this.setSelectionRange(pos,pos);S.bno2=out;
+  er.textContent=c.over?'錯誤：超過'+c.max+'碼，請核對號碼是否正確。':c.bad?'錯誤：格式不符，請輸入13碼數字，或如115A07585。':'';renderVouchers()});
+ el.addEventListener('blur',function(){var c=clean(this.value);
+  if(c.v&&c.v.length<c.max)er.textContent='錯誤：號碼未填完整，請輸入13碼數字，或如115A07585（9碼）。';else if(!c.v)er.textContent=''});
+ $('clr').addEventListener('click',function(){er.textContent=''})})();
 </script>
 </body>
 </html>
