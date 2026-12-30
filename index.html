@@ -300,7 +300,7 @@ function vouchers(){
   else if(cv){main=cv;cv=null}
   return{main:main,cap:cv,msg:msg}}
 var PLAN='工作(或業務)計畫：詳如支出科目分攤表';
-function mLines(v,k){return v.merge.map(function(m){return (m[k]?m[k]+' ':'')+'$'+fmt(m.amt)})}
+function mLines(v,k){return v.merge.map(function(m){return (m[k]?m[k]+'\u00a0\u00a0\u00a0\u00a0\u00a0':'')+'$'+fmt(m.amt)})}
 function setLines(run,lines){var d=run.ownerDocument;setRun(run,lines[0]);lines.slice(1).forEach(function(l){var t=d.createElementNS(WNS,'w:t');t.textContent=l;run.appendChild(d.createElementNS(WNS,'w:br'));run.appendChild(t)})}
 function setPlan(tbl){wEls(tbl,'p').forEach(function(p){var t=wEls(p,'t').map(function(x){return x.textContent}).join('');if(t.indexOf('工作')===0&&t.indexOf('計畫')>-1){var q=runsOf(p);setRun(q[0],PLAN);for(var i=1;i<q.length;i++)setRun(q[i],'')}})}
 function voucherHtml(v){var h=voucherOne(v);if(!v.merge)return h;
