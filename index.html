@@ -165,7 +165,8 @@ button.big{font-size:14px;font-weight:700;padding:6px 12px}
 <div class="row"><label>衛福部補助<input type="text" class="n" inputmode="numeric" id="pd0" placeholder="0"></label><label>縣款<input type="text" class="n" inputmode="numeric" id="pd1" placeholder="0"></label><label>資本門<input type="text" class="n" inputmode="numeric" id="pd2" placeholder="0"></label><label id="retBox">不列入第二期的公提勞退金<input type="text" class="n" inputmode="numeric" id="ret" placeholder="0"></label></div>
 </div>
 <p class="note" id="annualNote" hidden>目前是「年核銷」：不需要分批(次)核銷表，預覽、列印、Excel 都只會有累計請款表。</p>
-<p class="note">業務費比率固定：衛福部 82%、縣配合 18%。填「業務費合計」會自動照這個比率拆分。</p>
+<p class="note">業務費比率固定：衛福部 82%、縣配合 18%。填「業務費合計」會自動照這個比率拆分。衛福部無條件進位，縣配合為餘額。</p>
+<p class="note"><label><input type="checkbox" id="tail" checked> 各期合計達核准金額時，尾差併入最後一期（剩餘金額歸零）</label></p>
 </section>
 
 <section class="ctl">
@@ -241,6 +242,11 @@ function rowHtml(r,label,v){
  return h;
 }
 function row(r){return r<0?S.approved:S.periods[r].v}
+/* 尾差：全部期別合計達核准業務費時，由最後一期吸收，使剩餘金額為 0 */
+function balance(){var A=S.approved,P=S.periods,sum=0,s0=0,last=null;
+ P.forEach(function(p){var n=p.v[0]+p.v[1];if(p.auto){p.v[0]=Math.ceil(n*RATIO/100);p.v[1]=n-p.v[0];if(n>0)last=p}sum+=n;s0+=p.v[0]});
+ var d=A[0]-s0;if($('tail').checked&&last&&sum>0&&sum===A[0]+A[1]&&Math.abs(d)<=P.length){last.v[0]+=d;last.v[1]-=d}
+ Array.prototype.forEach.call($('grid').querySelectorAll('input.n'),function(x){if(x===document.activeElement)return;var v=row(+x.dataset.r),c=+x.dataset.c;x.value=fi(c===0?v[0]+v[1]:v[c-1])})}
 
 $("grid").addEventListener("input",function(e){
  var t=e.target,r=+t.dataset.r;
@@ -248,9 +254,11 @@ $("grid").addEventListener("input",function(e){
  if(t.classList.contains("lab")){S.periods[r].label=t.value;var op=$("cur").options[r];if(op)op.textContent=t.value;render();return}
  if(t.dataset.c===undefined)return;
  var c=+t.dataset.c,v=row(r),n=num(t.value);
- if(c===0){v[0]=Math.round(n*RATIO/100);v[1]=n-v[0]}else v[c-1]=n;
+ if(c===0){v[0]=Math.ceil(n*RATIO/100);v[1]=n-v[0]}else v[c-1]=n;
+ if(r>=0&&c<=2)S.periods[r].auto=c===0;
  var tr=t.closest("tr"),ins=tr.querySelectorAll("input.n");
  for(var k=0;k<ins.length;k++){var cc=+ins[k].dataset.c;if(ins[k]===t)continue;ins[k].value=fi(cc===0?v[0]+v[1]:v[cc-1])}
+ balance();
  render();
 });
 $("grid").addEventListener("focusin",function(e){if(e.target.classList.contains("n"))e.target.select()});
@@ -586,6 +594,7 @@ $('wrd').onclick=function(){try{$('dlmsg').hidden=true;saveBlob(buildDocx(),'支
 function markMode(){Array.prototype.forEach.call(document.querySelectorAll('#presets button'),function(b){b.classList.toggle('on',+b.dataset.p===S.mode)})}
 ['ono','ono2','pdate','pdate2','vno','vno2'].forEach(function(k){$(k).value=S[k]||'';$(k).addEventListener('input',function(){S[k]=this.value;renderVouchers()})});
 buildGrid();render();markMode();
+$('tail').addEventListener('change',function(){balance();render()});
 [['bno',13],['pdate',7],['pdate2',7]].forEach(function(f){var k=f[0],max=f[1],el=$(k),bn=k==='bno',er=document.createElement('div');
  er.className='err';er.setAttribute('role','alert');el.parentNode.appendChild(er);
  var digits=function(t){return t.replace(/[０-９]/g,function(c){return c.charCodeAt(0)-65296}).replace(/\D/g,'')};
